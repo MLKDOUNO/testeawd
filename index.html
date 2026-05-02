@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coração de Fotos</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #d4c4b0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .frame {
+      position: relative;
+      background: white;
+      padding: 64px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      max-width: 100vw;
+      max-height: 100vh;
+    }
+
+    .clip {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 32px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8));
+      border-radius: 2px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+    }
+
+    .clip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 24px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .canvas {
+      display: flex;
+      position: relative;
+      width: 640px;
+      height: 580px;
+    }
+
+    .button-container {
+      width: 640px;
+      height: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .start-button {
+      padding: 24px 48px;
+      background: #f43f5e;
+      color: white;
+      border: none;
+      border-radius: 9999px;
+      font-size: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 25px 50px -12px rgba(244, 63, 94, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .frame {
+        padding: 32px;
+      }
+
+      .canvas {
+        width: 320px;
+        height: 290px;
+      }
+
+      .button-container {
+        width: 320px;
+        height: 290px;
+      }
+
+      .start-button {
+        padding: 16px 32px;
+        font-size: 18px;
+      }
+
+      .clip {
+        width: 60px;
+        height: 24px;
+        top: -24px;
+      }
+
+      .clip::after {
+        height: 18px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .frame {
+        padding: 24px;
+      }
+
+      .canvas {
+        width: 280px;
+        height: 254px;
+      }
+
+      .button-container {
+        width: 280px;
+        height: 254px;
+      }
+
+      .start-button {
+        padding: 14px 28px;
+        font-size: 16px;
+      }
+
+      .clip {
+        width: 50px;
+        height: 20px;
+        top: -20px;
+      }
+
+      .clip::after {
+        height: 16px;
+      }
+    }
+
+    .start-button:hover {
+      background: #e11d48;
+      transform: scale(1.05);
+    }
+
+    .start-button:active {
+      transform: scale(0.95);
+    }
+
+    .photo {
+      position: absolute;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      opacity: 0;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo.animate {
+      animation: flyIn 2.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes flyIn {
+      from {
+        opacity: 0;
+        transform: translate(var(--start-x), var(--start-y)) rotate(var(--start-rotate)) scale(0);
+      }
+      to {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0) scale(1);
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+    #tx{
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+      margin-top: 87%;
+      opacity: 0;
+      animation: aparecerSuavemente 1s ease-in 4s forwards;
+    }
+    @keyframes aparecerSuavemente {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1; /* Termina totalmente visível */
+  }
+}
+    
+    
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="clip"></div>
+    
+    <div class="button-container" id="buttonContainer">
+      <button class="start-button" id="startButton">Clique aqui</button>
+    </div>
+
+    <div class="canvas hidden" id="canvas">
+      <h1 id="tx">6 meses de nós  <br>Te amo ❤️ </h1>
+      
+    </div>
+    
+  </div>
+
+  <audio id="backgroundMusic" loop>
+    <source src="/audio/luan-santana-te-vivo-clipe-oficial_sjZ4yKi5.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const photos = [
+      'img/20250817_171950.jpg',
+      'img/20251104_113654(0).jpg',
+      'img/20260101_011204.jpg',
+      'img/20260104_210809.jpg',
+      'img/20260112_204337.jpg',
+      'img/20260113_220401.jpg',
+      'img/20260307_163618.jpg',
+      'img/20260307_182533.jpg',
+      'img/IMG-20251005-WA0001.jpg',
+      'img/IMG-20251027-WA0155.jpg',
+      'img/WhatsApp Image 2026-04-26 at 10.52.37 PM.jpeg',
+      'img/20251120_210946.jpg',
+    ];
+
+    const heartLayout = [
+      { row: 0, col: 1, width: 90, height: 90 },
+      { row: 0, col: 2, width: 90, height: 90 },
+      { row: 0, col: 4, width: 90, height: 90 },
+      { row: 0, col: 5, width: 90, height: 90 },
+
+      { row: 1, col: 0, width: 80, height: 80 },
+      { row: 1, col: 1, width: 80, height: 110 },
+      { row: 1, col: 2, width: 80, height: 80 },
+      { row: 1, col: 3, width: 80, height: 80 },
+      { row: 1, col: 4, width: 90, height: 110 },
+      { row: 1, col: 5, width: 80, height: 80 },
+      { row: 1, col: 6, width: 80, height: 80 },
+
+      { row: 2, col: 0, width: 80, height: 80 },
+      { row: 2, col: 1, width: 80, height: 80 },
+      { row: 2, col: 2, width: 80, height: 100 },
+      { row: 2, col: 3, width: 80, height: 80 },
+      { row: 2, col: 4, width: 80, height: 80 },
+      { row: 2, col: 5, width: 80, height: 80 },
+      { row: 2, col: 6, width: 80, height: 80 },
+
+      { row: 3, col: 1, width: 80, height: 80 },
+      { row: 3, col: 2, width: 80, height: 80 },
+      { row: 3, col: 3, width: 80, height: 80 },
+      { row: 3, col: 4, width: 80, height: 80 },
+      { row: 3, col: 5, width: 80, height: 80 },
+
+      { row: 4, col: 2, width: 80, height: 80 },
+      { row: 4, col: 3, width: 80, height: 80 },
+      { row: 4, col: 4, width: 80, height: 80 },
+
+      { row: 5, col: 3, width: 80, height: 80 },
+    ];
+
+    function getRandomStart() {
+      return {
+        x: (Math.random() - 0.5) * 1600,
+        y: (Math.random() - 0.5) * 1000,
+        rotate: Math.random() * 360 - 180,
+      };
+    }
+
+    document.getElementById('startButton').addEventListener('click', function() {
+      const buttonContainer = document.getElementById('buttonContainer');
+      const canvas = document.getElementById('canvas');
+      const music = document.getElementById('backgroundMusic');
+
+      buttonContainer.classList.add('hidden');
+      canvas.classList.remove('hidden');
+
+      music.play().catch(err => console.log('Erro ao tocar música:', err));
+
+      const canvasWidth = canvas.offsetWidth;
+      const scale = canvasWidth / 640;
+
+      heartLayout.forEach((pos, index) => {
+        const startPos = getRandomStart();
+        const photoIndex = index % photos.length;
+
+        const photoDiv = document.createElement('div');
+        photoDiv.className = 'photo';
+        photoDiv.style.width = (pos.width * scale) + 'px';
+        photoDiv.style.height = (pos.height * scale) + 'px';
+        photoDiv.style.left = (pos.col * 92 * scale) + 'px';
+        photoDiv.style.top = (pos.row * 96 * scale) + 'px';
+        photoDiv.style.setProperty('--start-x', startPos.x + 'px');
+        photoDiv.style.setProperty('--start-y', startPos.y + 'px');
+        photoDiv.style.setProperty('--start-rotate', startPos.rotate + 'deg');
+
+        const img = document.createElement('img');
+        img.src = photos[photoIndex];
+        img.alt = `Momento ${index + 1}`;
+
+        photoDiv.appendChild(img);
+        canvas.appendChild(photoDiv);
+
+        setTimeout(() => {
+          photoDiv.classList.add('animate');
+        }, index * 120);
+      });
+    });
+  </script>
+</body>
+</html>
